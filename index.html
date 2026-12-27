@@ -69,6 +69,10 @@
       <option>On (simple clock + date + battery during sleep hours)</option>
     </select>
   </p>
+  <p>Second location (top-left time, Pebble Time 2):
+    <input id="emery_city2_edit" type="text" placeholder="e.g. Dubai" style="width:140px">
+    <font size="2">city name &mdash; its current time is shown in the top-left corner as a 3-letter code (leave empty to hide)</font>
+  </p>
   <hr>
 
   <h2>Weather</h2>
@@ -1654,6 +1658,13 @@
         if (localStorage.getItem('pebble_mms_options_reload') == 1) stEl.value = 10000;
       }
 
+      var c2El = document.getElementById('emery_city2_edit');
+      if (c2El) {
+        var c2v = activeOpts.emery_city2;
+        c2El.value = (c2v === undefined || c2v === null) ? '' : c2v;
+        if (localStorage.getItem('pebble_mms_options_reload') == 1) c2El.value = '';
+      }
+
       var sel = document.getElementById('profile_select');
       Object.keys(store.profiles).forEach(function(name) {
         var o = document.createElement('option');
@@ -2051,7 +2062,8 @@
         "emery_sun_color": window.emeryVal('emery_sun_color', 42),
         "emery_dot_matrix": document.getElementById('emery_dot_matrix_select').selectedIndex,
         "emery_force_12h": document.getElementById('emery_force_12h_select').selectedIndex,
-        "emery_power_save": document.getElementById('emery_power_save_select').selectedIndex
+        "emery_power_save": document.getElementById('emery_power_save_select').selectedIndex,
+        "emery_city2": document.getElementById('emery_city2_edit').value.replace(/^\s+|\s+$/g, "")
       }
 
       return options;

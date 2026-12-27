@@ -71,7 +71,10 @@
   </p>
   <p>Second location (top-left time, Pebble Time 2):
     <input id="emery_city2_edit" type="text" placeholder="e.g. Dubai" style="width:140px">
-    <font size="2">city name &mdash; its current time is shown in the top-left corner as a 3-letter code (leave empty to hide)</font>
+    <font size="2">city name &mdash; its current time is shown in the top-left corner as a 3-letter code (leave empty to hide).</font>
+    <br>Code (optional):
+    <input id="emery_city2_code_edit" type="text" maxlength="3" placeholder="auto" style="width:60px">
+    <font size="2">3 letters, e.g. NYC &mdash; default: first 3 letters of the city name. The city's time zone is looked up once when you save, then kept on the watch.</font>
   </p>
   <hr>
 
@@ -1665,6 +1668,13 @@
         if (localStorage.getItem('pebble_mms_options_reload') == 1) c2El.value = '';
       }
 
+      var c2cEl = document.getElementById('emery_city2_code_edit');
+      if (c2cEl) {
+        var c2cv = activeOpts.emery_city2_code;
+        c2cEl.value = (c2cv === undefined || c2cv === null) ? '' : c2cv;
+        if (localStorage.getItem('pebble_mms_options_reload') == 1) c2cEl.value = '';
+      }
+
       var sel = document.getElementById('profile_select');
       Object.keys(store.profiles).forEach(function(name) {
         var o = document.createElement('option');
@@ -2063,7 +2073,8 @@
         "emery_dot_matrix": document.getElementById('emery_dot_matrix_select').selectedIndex,
         "emery_force_12h": document.getElementById('emery_force_12h_select').selectedIndex,
         "emery_power_save": document.getElementById('emery_power_save_select').selectedIndex,
-        "emery_city2": document.getElementById('emery_city2_edit').value.replace(/^\s+|\s+$/g, "")
+        "emery_city2": document.getElementById('emery_city2_edit').value.replace(/^\s+|\s+$/g, ""),
+        "emery_city2_code": document.getElementById('emery_city2_code_edit').value.replace(/^\s+|\s+$/g, "").toUpperCase()
       }
 
       return options;

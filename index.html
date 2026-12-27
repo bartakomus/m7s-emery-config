@@ -75,6 +75,12 @@
     <br>Code (optional):
     <input id="emery_city2_code_edit" type="text" maxlength="3" placeholder="auto" style="width:60px">
     <font size="2">3 letters, e.g. NYC &mdash; default: first 3 letters of the city name. The city's time zone is looked up when you save and re-checked twice a day (to catch daylight-saving changes); the watch keeps it in between.</font>
+    <br>2nd city time format:
+    <select id="emery_city2_timeformat_select">
+      <option>Follow main clock</option>
+      <option>Always 24-hour</option>
+      <option>Always 12-hour (AM/PM)</option>
+    </select>
   </p>
   <hr>
 
@@ -1675,6 +1681,13 @@
         if (localStorage.getItem('pebble_mms_options_reload') == 1) c2cEl.value = '';
       }
 
+      var c2fEl = document.getElementById('emery_city2_timeformat_select');
+      if (c2fEl) {
+        var c2fv = activeOpts.emery_city2_time_format;
+        c2fEl.selectedIndex = (c2fv === undefined || c2fv === null) ? 0 : c2fv;
+        if (localStorage.getItem('pebble_mms_options_reload') == 1) c2fEl.selectedIndex = 0;
+      }
+
       var sel = document.getElementById('profile_select');
       Object.keys(store.profiles).forEach(function(name) {
         var o = document.createElement('option');
@@ -2074,7 +2087,8 @@
         "emery_force_12h": document.getElementById('emery_force_12h_select').selectedIndex,
         "emery_power_save": document.getElementById('emery_power_save_select').selectedIndex,
         "emery_city2": document.getElementById('emery_city2_edit').value.replace(/^\s+|\s+$/g, ""),
-        "emery_city2_code": document.getElementById('emery_city2_code_edit').value.replace(/^\s+|\s+$/g, "").toUpperCase()
+        "emery_city2_code": document.getElementById('emery_city2_code_edit').value.replace(/^\s+|\s+$/g, "").toUpperCase(),
+        "emery_city2_time_format": document.getElementById('emery_city2_timeformat_select').selectedIndex
       }
 
       return options;

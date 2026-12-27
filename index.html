@@ -49,6 +49,26 @@
     <input id="step_target_edit" type="number" min="500" max="100000" step="500" value="10000" style="width:90px">
     <font size="2">steps (500 - 100000)</font>
   </p>
+  <p><b>Pebble Time 2 (emery) appearance</b> <font size="2">(saved per profile, sent to the watch on Save; click a color swatch to choose)</font></p>
+  <div id="emery_colors"></div>
+  <p>Time digits:
+    <select id="emery_dot_matrix_select">
+      <option>Original seven-segment</option>
+      <option>Dot-matrix (Casio style)</option>
+    </select>
+  </p>
+  <p>Clock format:
+    <select id="emery_force_12h_select">
+      <option>Follow watch setting</option>
+      <option>Force 12h (AM/PM indicator)</option>
+    </select>
+  </p>
+  <p>Power save on sleep (Quiet Time):
+    <select id="emery_power_save_select">
+      <option>Off</option>
+      <option>On (simple clock + date + battery during sleep hours)</option>
+    </select>
+  </p>
   <hr>
 
   <h2>Weather</h2>
@@ -1605,6 +1625,14 @@
         if (!s || !s.profiles) {
           var existing = null;
           try { existing = JSON.parse(localStorage.getItem(LS_OPTIONS) || 'null'); } catch (e) {}
+          if (!existing) {
+            // first visit on this site: seed from the configuration passed by the
+            // watchface app in the URL (?cfg=...) so current settings carry over
+            try {
+              var m = location.search.match(/[?&]cfg=([^&]*)/);
+              if (m) existing = JSON.parse(decodeURIComponent(m[1]));
+            } catch (e) {}
+          }
           s = { profiles: { 'Default': existing || {} }, active: 'Default' };
         }
         if (!s.profiles[s.active]) { s.active = Object.keys(s.profiles)[0]; }
@@ -1613,6 +1641,7 @@
       function saveStore(s) { localStorage.setItem(LS_PROFILES, JSON.stringify(s)); }
       function syncOptionsSlot(s) { localStorage.setItem(LS_OPTIONS, JSON.stringify(s.profiles[s.active])); }
 
+      window.M7S = { loadStore: loadStore, saveStore: saveStore, syncOptionsSlot: syncOptionsSlot };
       var store = loadStore();
       saveStore(store);
       syncOptionsSlot(store); // the original init code below populates the form from this slot
@@ -2012,7 +2041,17 @@
         "pressure_unit": puSelect.selectedIndex,
         "OWM_API_KEY": apikeyEdit.value,
 
-        "step_target": (parseInt(document.getElementById('step_target_edit').value, 10) || 10000)
+        "step_target": (parseInt(document.getElementById('step_target_edit').value, 10) || 10000),
+
+        "emery_date_txt_color": window.emeryVal('emery_date_txt_color', 54),
+        "emery_time_bg_color": window.emeryVal('emery_time_bg_color', 4),
+        "emery_time_txt_color": window.emeryVal('emery_time_txt_color', 43),
+        "emery_colon_color": window.emeryVal('emery_colon_color', 49),
+        "emery_steps_txt_color": window.emeryVal('emery_steps_txt_color', 42),
+        "emery_sun_color": window.emeryVal('emery_sun_color', 42),
+        "emery_dot_matrix": document.getElementById('emery_dot_matrix_select').selectedIndex,
+        "emery_force_12h": document.getElementById('emery_force_12h_select').selectedIndex,
+        "emery_power_save": document.getElementById('emery_power_save_select').selectedIndex
       }
 
       return options;
@@ -2304,6 +2343,81 @@
     });
 
     //if (location.search == "?1") invertSelect.value = 1; 
+  </script>
+  <script>
+  // --- Emery appearance controls (colors + toggles), added for the emery edition ---
+  (function() {
+    try {
+      var defaults = {
+        emery_date_txt_color: 54, emery_time_bg_color: 4, emery_time_txt_color: 43,
+        emery_colon_color: 49, emery_steps_txt_color: 42, emery_sun_color: 42
+      };
+      var labels = {
+        emery_date_txt_color: 'Date line',
+        emery_time_bg_color: 'Time block background',
+        emery_time_txt_color: 'Time digits',
+        emery_colon_color: 'Colon dots (dot-matrix mode)',
+        emery_steps_txt_color: 'Steps block text',
+        emery_sun_color: 'Bottom bar (sunrise/sunset/moons)'
+      };
+      window.emeryVal = function(id, def) {
+        var v = parseInt(document.getElementById(id).value, 10);
+        return isNaN(v) ? def : v;
+      };
+      var store = window.M7S.loadStore();
+      var opts = store.profiles[store.active] || {};
+      var container = document.getElementById('emery_colors');
+      Object.keys(labels).forEach(function(id) {
+        var def = defaults[id];
+        var cur = (opts[id] === undefined || opts[id] === null) ? def : opts[id];
+        var row = document.createElement('div');
+        row.style.margin = '6px 0 2px 0';
+        var lab = document.createElement('span');
+        lab.textContent = labels[id] + ': ';
+        lab.style.fontWeight = 'bold';
+        var curSwatch = document.createElement('span');
+        curSwatch.style.cssText = 'display:inline-block;width:18px;height:18px;border:1px solid #666;vertical-align:middle;margin:0 6px;';
+        var hexLab = document.createElement('span');
+        hexLab.style.fontSize = '80%';
+        var hidden = document.createElement('input');
+        hidden.type = 'hidden'; hidden.id = id; hidden.value = cur;
+        var grid = document.createElement('div');
+        grid.style.cssText = 'max-width:360px;line-height:0;margin:2px 0 10px 0;';
+        function select(v) {
+          hidden.value = v;
+          var hex = get_hex_from_data_int(v);
+          curSwatch.style.backgroundColor = hex;
+          hexLab.textContent = hex;
+          Array.prototype.forEach.call(grid.children, function(sw) {
+            sw.style.outline = (parseInt(sw.getAttribute('data-v'), 10) === v) ? '2px solid #DF7401' : 'none';
+          });
+        }
+        for (var i = 0; i < 64; i++) {
+          (function(v) {
+            var sw = document.createElement('span');
+            var hex = get_hex_from_data_int(v);
+            sw.setAttribute('data-v', v);
+            sw.title = hex;
+            sw.style.cssText = 'display:inline-block;width:16px;height:16px;margin:1px;cursor:pointer;background-color:' + hex + ';border:1px solid #999;';
+            sw.addEventListener('click', function() { select(v); });
+            grid.appendChild(sw);
+          })(i);
+        }
+        row.appendChild(lab); row.appendChild(curSwatch); row.appendChild(hexLab); row.appendChild(hidden);
+        container.appendChild(row);
+        container.appendChild(grid);
+        select(cur);
+      });
+      function initSelect(id, key, def) {
+        var el = document.getElementById(id);
+        var v = (opts[key] === undefined || opts[key] === null) ? def : opts[key];
+        el.selectedIndex = v ? 1 : 0;
+      }
+      initSelect('emery_dot_matrix_select', 'emery_dot_matrix', 1);
+      initSelect('emery_force_12h_select', 'emery_force_12h', 1);
+      initSelect('emery_power_save_select', 'emery_power_save', 1);
+    } catch (e) { console.log('emery controls init error: ' + e); }
+  })();
   </script>
 </body>
 

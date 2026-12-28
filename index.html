@@ -220,7 +220,7 @@
   <select id="invert_select" size="17">
     <option value="0">00: White on Black Background</option>
     <option value="1">01: Black on White Background</option>
-    <option selected value="2">02: White on Black Background (with some colors)</option>
+    <option value="2">02: White on Black Background (with some colors)</option>
     <option value="3">03: Black on White Background (with some colors)</option>
     <option value="4">04: Red on Black Background</option>
     <option value="5">05: Green on Black Background</option>
@@ -234,7 +234,7 @@
     <option value="13">13: High Contrast: Blue on Yellow clock</option>
     <option value="14">14: Colorful with Blue clock</option>
     <option value="15">15: Colorful with White Clock</option>
-    <option value="16">16: Custom (select colors below)</option>
+    <option selected value="16">16: Custom (select colors below)</option>
     <option value="17">17: Cycle through all (3 sec./color, only on PT(S/R))</option>
   </select>
   </p>
@@ -1482,8 +1482,8 @@
   <p>Colored Temperature (only watches with colored display):
     <br>
     <select id="color_temp_select" size="2">
-      <option value="0">Disabled</option>
-      <option selected value="1">Enabled</option>
+      <option selected value="0">Disabled</option>
+      <option value="1">Enabled</option>
     </select>
   <p>Background Light:
     <br>
@@ -1999,17 +1999,17 @@
 
     function initDefaultColorPickers() {
       set_color_val_on_input("topbar_bg", 0);
-      set_color_val_on_input("topbar_txt", 61);
-      set_color_val_on_input("weather_bg", 16);
-      set_color_val_on_input("weather_txt", 61);
-      set_color_val_on_input("date_bg", 16);
-      set_color_val_on_input("date_txt", 61);
-      set_color_val_on_input("clock_bg", 16);
-      set_color_val_on_input("clock_txt", 61);
-      set_color_val_on_input("clock_alt_txt", 61);
+      set_color_val_on_input("topbar_txt", 43);
+      set_color_val_on_input("weather_bg", 0);
+      set_color_val_on_input("weather_txt", 47);
+      set_color_val_on_input("date_bg", 0);
+      set_color_val_on_input("date_txt", 43);
+      set_color_val_on_input("clock_bg", 4);
+      set_color_val_on_input("clock_txt", 43);
+      set_color_val_on_input("clock_alt_txt", 42);
       set_color_val_on_input("bottombar_bg", 0);
-      set_color_val_on_input("bottombar_txt", 61);
-      set_color_val_on_input("seperation_lines", 36);
+      set_color_val_on_input("bottombar_txt", 43);
+      set_color_val_on_input("seperation_lines", 43);
     }
 
 
@@ -2077,12 +2077,13 @@
 
         "step_target": (parseInt(document.getElementById('step_target_edit').value, 10) || 10000),
 
-        "emery_date_txt_color": window.emeryVal('emery_date_txt_color', 54),
+        "emery_date_txt_color": window.emeryVal('emery_date_txt_color', 62),
         "emery_time_bg_color": window.emeryVal('emery_time_bg_color', 4),
         "emery_time_txt_color": window.emeryVal('emery_time_txt_color', 43),
         "emery_colon_color": window.emeryVal('emery_colon_color', 49),
         "emery_steps_txt_color": window.emeryVal('emery_steps_txt_color', 42),
         "emery_sun_color": window.emeryVal('emery_sun_color', 42),
+        "emery_loc_txt_color": window.emeryVal('emery_loc_txt_color', 26),
         "emery_dot_matrix": document.getElementById('emery_dot_matrix_select').selectedIndex,
         "emery_force_12h": document.getElementById('emery_force_12h_select').selectedIndex,
         "emery_power_save": document.getElementById('emery_power_save_select').selectedIndex,
@@ -2151,17 +2152,17 @@
           console.log('init_options = ' + JSON.stringify(init_options));
 
           var init_topbar_bg = 0;
-          var init_topbar_txt = 61;
-          var init_weather_bg = 16;
-          var init_weather_txt = 61;
-          var init_date_bg = 16;
-          var init_date_txt = 61;
-          var init_clock_bg = 16;
-          var init_clock_txt = 61;
-          var init_clock_alt_txt = 61;
+          var init_topbar_txt = 43;
+          var init_weather_bg = 0;
+          var init_weather_txt = 47;
+          var init_date_bg = 0;
+          var init_date_txt = 43;
+          var init_clock_bg = 4;
+          var init_clock_txt = 43;
+          var init_clock_alt_txt = 42;
           var init_bottombar_bg = 0;
-          var init_bottombar_txt = 61;
-          var init_seperation_lines = 36;
+          var init_bottombar_txt = 43;
+          var init_seperation_lines = 43;
 
           if (init_options.topbar_bg !== null) {
             init_topbar_bg = init_options.topbar_bg;
@@ -2211,25 +2212,37 @@
             init_seperation_lines = init_options.seperation_lines;
           }
           set_color_val_on_input("seperation_lines", init_seperation_lines);
-          if (init_options.weather_icon_colors !== "undefined") {
-            weatherIconColors.selectedIndex = init_options.weather_icon_colors;            
-            set_weather_section_style(weatherIconColors);
-            console.log('weather_icon_colors set to ' + init_options.weather_icon_colors);
+          // Coerce the icon-color mode selects to a valid 0/1/2 index. Old stored
+          // configurations can carry booleans (true), strings or out-of-range numbers;
+          // those must not become a mode (a wrong battery mode hid the % text).
+          function coerceModeIndex(val) {
+            var v = parseInt(val, 10);
+            if (isNaN(v) || v < 0 || v > 2) return -1; // keep the HTML default (2)
+            return v;
           }
-          if (init_options.battery_icon_colors !== "undefined") {
-            battIconColors.selectedIndex = init_options.battery_icon_colors;
+          var wicIdx = coerceModeIndex(init_options.weather_icon_colors);
+          if (wicIdx >= 0) {
+            weatherIconColors.selectedIndex = wicIdx;
+            set_weather_section_style(weatherIconColors);
+            console.log('weather_icon_colors set to ' + wicIdx);
+          }
+          var bicIdx = coerceModeIndex(init_options.battery_icon_colors);
+          if (bicIdx >= 0) {
+            battIconColors.selectedIndex = bicIdx;
             set_battery_section_style(battIconColors);
-            console.log('battery_icon_colors set to ' + init_options.battery_icon_colors);
+            console.log('battery_icon_colors set to ' + bicIdx);
           }
 
-          if (init_options.invert !== "undefined") {
-            invertSelect.selectedIndex = init_options.invert;
-            console.log('invertSelect set to ' + init_options.invert);
+          var invIdx = parseInt(init_options.invert, 10);
+          if (!isNaN(invIdx) && invIdx >= 0 && invIdx <= 17) {
+            invertSelect.selectedIndex = invIdx;
+            console.log('invertSelect set to ' + invIdx);
           }
-          if (init_options.colored_temp !== "undefined") {
-            coloredTempSelect.selectedIndex = init_options.colored_temp;
-            console.log('coloredTempSelect set to ' + init_options.colored_temp);
-          } else coloredTempSelect.selectedIndex = 1;
+          var ctIdx = parseInt(init_options.colored_temp, 10);
+          if (!isNaN(ctIdx) && ctIdx >= 0 && ctIdx <= 1) {
+            coloredTempSelect.selectedIndex = ctIdx;
+            console.log('coloredTempSelect set to ' + ctIdx);
+          }
           if (init_options.light !== "undefined") {
             lightSelect.selectedIndex = init_options.light;
             console.log('lightSelect set to ' + init_options.light);
@@ -2386,8 +2399,9 @@
   (function() {
     try {
       var defaults = {
-        emery_date_txt_color: 54, emery_time_bg_color: 4, emery_time_txt_color: 43,
-        emery_colon_color: 49, emery_steps_txt_color: 42, emery_sun_color: 42
+        emery_date_txt_color: 62, emery_time_bg_color: 4, emery_time_txt_color: 43,
+        emery_colon_color: 49, emery_steps_txt_color: 42, emery_sun_color: 42,
+        emery_loc_txt_color: 26
       };
       var labels = {
         emery_date_txt_color: 'Date line',
@@ -2395,7 +2409,8 @@
         emery_time_txt_color: 'Time digits',
         emery_colon_color: 'Colon dots (dot-matrix mode)',
         emery_steps_txt_color: 'Steps block text',
-        emery_sun_color: 'Bottom bar (sunrise/sunset/moons)'
+        emery_sun_color: 'Bottom bar (sunrise/sunset/moons)',
+        emery_loc_txt_color: 'Location text (below the time)'
       };
       window.emeryVal = function(id, def) {
         var v = parseInt(document.getElementById(id).value, 10);

@@ -109,21 +109,13 @@
 
 
 
-  <p> Show Update Time <font color=”#FF0000”>[6]</font>:
-    <br>
-    <select id="show_update_time_select" size="2">
-      <option selected value="0">Time since last update of Phone</option>
-      <!-- <option value="1">Time since last update of AVWX data of the server</option> -->
-      <option value="2">Time since last update of OWM data of the server</option>
-    </select>
-  </p>
 
   <p> Moon Phase: <font color=”#FF0000”>[7]</font>:
     <br>
     <select id="show_moon_select" size="3">
-      <option selected value="0">Show moon between sun set and sun rise</option>
-      <option value="1">Always show moon phase</option>
-      <option value="2">Always show weather icon, no moon phase</option>
+      <option selected value="0">Show 3-day moon phase (today + previous 2 days)</option>
+      <option value="1">Show today's moon phase icon + name</option>
+      <option value="2">Off - no moon phases</option>
     </select>
   </p>
 
@@ -146,24 +138,6 @@
     <option selected value="2">Wind speed [config]</option>
     <option value="3">Humidity [%]</option>
     <option value="4">Pressure [config]</option>
-    <option value="5">Temp. Max/Min</option>
-  </select>
-  <br>Info 3 <font color=”#FF0000”>[3]</font>:<br>
-  <select id="add_weather_info_line_3_select" size="6">
-    <option value="0">Empty</option>
-    <option value="1">Conditions</option>
-    <option value="2">Wind speed [config]</option>
-    <option selected value="3">Humidity [%]</option>
-    <option value="4">Pressure [config]</option>
-    <option value="5">Temp. Max/Min</option>
-  </select>
-  <br>Info 4 <font color=”#FF0000”>[4]</font>:<br>
-  <select id="add_weather_info_line_4_select" size="6">
-    <option value="0">Empty</option>
-    <option value="1">Conditions</option>
-    <option value="2">Wind speed [config]</option>
-    <option value="3">Humidity [%]</option>
-    <option selected value="4">Pressure [config]</option>
     <option value="5">Temp. Max/Min</option>
   </select>
   </p>
@@ -239,7 +213,7 @@
   </select>
   </p>
   <p>
-  <h3>Custom theme (Remember to select color scheme 17 above for these settings to take effect!):</h3>
+  <h3>Custom theme (Remember to select color scheme 16 "Custom" above for these settings to take effect!):</h3>
   <br>
 
 
@@ -1584,7 +1558,7 @@
 
   <hr>
   <h3>Annotation:</h3>
-  <font color=”#FF0000”>[7]</font>: Weather condiction icon (data from openweathermap). At night, the moon phase is shown (calc. in watchface).<br>
+  <font color=”#FF0000”>[7]</font>: Conditions icon + caption (data from openweathermap). Moon phases live in the bottom bar — see the Moon Phase setting (3-day view, today + name, or off).<br>
   <font color=”#FF0000”>[8]</font>: Battery information. The time under the battery indicates the runtime since unplugged, or if plugged the time from pugging in until battery was full.<br>
   <font color=”#FF0000”>[9]</font>: Actual temperature (data from openweathermap). The color changes for different temperatures.<br>
   <font color=”#FF0000”>[10]</font>: Sun rise and sun set (data from openweathermap)
@@ -1882,7 +1856,6 @@
     var defaultlocEdit = document.getElementById("default_loc_edit");
     var autodetlocSelect = document.getElementById("autodetect_loc_select");
     var owmlangEdit = document.getElementById("owm_lang_edit");
-    var updateTimeSelect = document.getElementById("show_update_time_select");
     var invertSelect = document.getElementById("invert_select");
     var coloredTempSelect = document.getElementById("color_temp_select");
     var lightSelect = document.getElementById("light_select");
@@ -1902,8 +1875,6 @@
 
     var weatherLine1Select = document.getElementById("add_weather_info_line_1_select");
     var weatherLine2Select = document.getElementById("add_weather_info_line_2_select");
-    var weatherLine3Select = document.getElementById("add_weather_info_line_3_select");
-    var weatherLine4Select = document.getElementById("add_weather_info_line_4_select");
     var updIntSelect = document.getElementById("update_interval_select");
 
     function get_hex_from_data_int(i) {
@@ -2062,12 +2033,9 @@
         "default_loc": defaultlocEdit.value,
         "autodetect_loc": autodetlocSelect.selectedIndex,
         "lang_id": owmlangEdit.value,
-        "show_update_time": updateTimeSelect.selectedIndex,
         "moon_phase": moonSelect.selectedIndex,
         "weatherLine1": weatherLine1Select.selectedIndex,
         "weatherLine2": weatherLine2Select.selectedIndex,
-        "weatherLine3": weatherLine3Select.selectedIndex,
-        "weatherLine4": weatherLine4Select.selectedIndex,
         "weatherUpdateInt": parseInt(updIntSelect.value),
 
         "degree_f": tuSelect.selectedIndex,
@@ -2314,13 +2282,10 @@
             owm_lang.value = "en";
             console.log('owmlangEdit set to ' + init_options.lang_id);
           }
-          if (init_options.show_update_time !== "undefined") {
-            updateTimeSelect.selectedIndex = init_options.show_update_time;
-            console.log('updateTimeSelect set to ' + init_options.show_update_time);
-          }
-          if (init_options.moon_phase !== "undefined") {
-            moonSelect.selectedIndex = init_options.moon_phase;
-            console.log('moonSelect set to ' + init_options.moon_phase);
+          var moonIdx = parseInt(init_options.moon_phase, 10);
+          if (!isNaN(moonIdx) && moonIdx >= 0 && moonIdx <= 2) {
+            moonSelect.selectedIndex = moonIdx;
+            console.log('moonSelect set to ' + moonIdx);
           }
 
 
@@ -2331,14 +2296,6 @@
           if (init_options.weatherLine2 !== "undefined") {
             weatherLine2Select.selectedIndex = init_options.weatherLine2;
             console.log('weatherLine2Select set to ' + init_options.weatherLine2);
-          }
-          if (init_options.weatherLine3 !== "undefined") {
-            weatherLine3Select.selectedIndex = init_options.weatherLine3;
-            console.log('weatherLine3Select set to ' + init_options.weatherLine3);
-          }
-          if (init_options.weatherLine4 !== "undefined") {
-            weatherLine4Select.selectedIndex = init_options.weatherLine4;
-            console.log('weatherLine4Select set to ' + init_options.weatherLine4);
           }
 
           console.log((typeof init_options.weatherUpdateInt));

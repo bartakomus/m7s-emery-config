@@ -1500,24 +1500,6 @@
     </select>
   </p>
 
-  <p>Time Zone Info:
-    <br>
-    <select id="time_zone_info_select" size="3">
-      <option value="0">Show UTC Time (e.g. 12:54 UTC)</option>
-      <option selected value="1">Show TZ Name (e.g. CEST)</option>
-      <option value="2">Show AM/PM/24H and TZ Name (e.g. AM, CEST)</option>
-    </select>
-  </p>  
-
-  <p>Right side below clock:
-    <br>
-    <select id="right_side_select" size="3">
-      <option value="0">Show nothing</option>
-      <option selected value="1">Show Calendar Week</option>
-      <option value="2">Show Heart Rate (if sensor is available)</option>
-    </select>
-  </p>
-
   <p>Vibrate on Buetooth <br>disconnect (longer 3 pulses) and <br>connect (2x short-long, 4 pulses):
     <br>
     <select id="vibe_dis_select" size="2">
@@ -1540,8 +1522,6 @@
   <font color=”#FF0000”>[8]</font>: Battery information. The time under the battery indicates the runtime since unplugged, or if plugged the time from pugging in until battery was full.<br>
   <font color=”#FF0000”>[9]</font>: Actual temperature (data from openweathermap). The color changes for different temperatures.<br>
   <font color=”#FF0000”>[10]</font>: Sun rise and sun set (data from openweathermap)
-  <br><br>
-  <font color=”#FF0000”>[11]</font>: Calendar Week (english: CW, deutsch: KW, français: S.)
   <br><br>
   <hr>
 
@@ -1838,8 +1818,6 @@
     var coloredTempSelect = document.getElementById("color_temp_select");
     var lightSelect = document.getElementById("light_select");
     var dfSelect = document.getElementById("date_format_select");
-    var timeZoneSelect = document.getElementById("time_zone_info_select");
-    var rightSideSelect = document.getElementById("right_side_select");
     var moonSelect = document.getElementById("show_moon_select");
 
     var vdSelect = document.getElementById("vibe_dis_select");
@@ -1976,8 +1954,6 @@
     //Setup to allow easy adding more options later
     function saveOptions() {
 
-      console.log(">>>>>>>> testing = " + rightSideSelect.selectedIndex);
-
       var options = {
         "topbar_bg": parseInt(topbarBgPicker.value),
         "topbar_txt": parseInt(topbarTxtPicker.value),
@@ -1999,8 +1975,6 @@
         "light": light_select.selectedIndex,
         "date_format": dfSelect.options[dfSelect.selectedIndex].value, //not working with %
         "date_format_index": dfSelect.selectedIndex, //only used for internal storage in browser
-        "time_zone_info": timeZoneSelect.selectedIndex,
-        "right_side": rightSideSelect.selectedIndex,
         "vibe_disconnect": vdSelect.selectedIndex,
         "vibe_hour": vhSelect.selectedIndex,
 
@@ -2193,14 +2167,6 @@
             dfSelect.selectedIndex = init_options.date_format_index;
             console.log('dfSelect set to ' + init_options.date_format_index);
           }        
-          if (init_options.time_zone_info !== "undefined") {
-            timeZoneSelect.selectedIndex = init_options.time_zone_info;
-            console.log('timeZoneSelect set to ' + init_options.time_zone_info);
-          }
-          if (init_options.right_side !== "undefined") {
-            rightSideSelect.selectedIndex = init_options.right_side;
-            console.log('rightSideSelect set to ' + init_options.right_side);
-          }
 
           if (init_options.vibe_disconnect !== "undefined") {
             vdSelect.selectedIndex = init_options.vibe_disconnect;

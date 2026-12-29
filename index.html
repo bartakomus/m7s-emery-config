@@ -49,6 +49,14 @@
     <input id="step_target_edit" type="number" min="500" max="100000" step="500" value="10000" style="width:90px">
     <font size="2">steps (500 - 100000)</font>
   </p>
+  <p><b>Step block</b> (top-left, Pebble Time 2):
+    <select id="emery_step_block_select">
+      <option>Weekly steps (past 7 days)</option>
+      <option>Monthly distance covered (past 7 months)</option>
+      <option selected>Cycle: alternate steps / distance every 3 minutes</option>
+    </select>
+    <br><font size="2">Distance is the watch's step-based estimate of all distance covered per calendar month (not GPS, not workouts only). Months without retained data show an empty bar.</font>
+  </p>
   <p><b>Pebble Time 2 (emery) appearance</b> <font size="2">(saved per profile, sent to the watch on Save; click a color swatch to choose)</font></p>
   <div id="emery_colors"></div>
   <p>Time digits:
@@ -2003,6 +2011,7 @@
         "emery_dot_matrix": document.getElementById('emery_dot_matrix_select').selectedIndex,
         "emery_force_12h": document.getElementById('emery_force_12h_select').selectedIndex,
         "emery_power_save": document.getElementById('emery_power_save_select').selectedIndex,
+        "emery_step_block_mode": document.getElementById('emery_step_block_select').selectedIndex,
         "emery_city2": document.getElementById('emery_city2_edit').value.replace(/^\s+|\s+$/g, ""),
         "emery_city2_code": document.getElementById('emery_city2_code_edit').value.replace(/^\s+|\s+$/g, "").toUpperCase(),
         "emery_city2_time_format": document.getElementById('emery_city2_timeformat_select').selectedIndex
@@ -2357,6 +2366,10 @@
       initSelect('emery_dot_matrix_select', 'emery_dot_matrix', 1);
       initSelect('emery_force_12h_select', 'emery_force_12h', 1);
       initSelect('emery_power_save_select', 'emery_power_save', 1);
+      var sbSelect = document.getElementById('emery_step_block_select');
+      var sbv = parseInt(opts['emery_step_block_mode'], 10);
+      if (isNaN(sbv) || sbv < 0 || sbv > 2) sbv = 2;
+      sbSelect.selectedIndex = sbv;
     } catch (e) { console.log('emery controls init error: ' + e); }
   })();
   </script>

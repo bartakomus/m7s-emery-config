@@ -1470,18 +1470,6 @@
     </select>
   </p>
 
-  <p>Display seconds:
-    <br>
-    <select id="display_seconds_select" size="6">
-      <option value="0">No</option>
-      <option value="1">Yes</option>
-      <option value="2">Only after shaking (5s)</option>
-      <option selected value="3">Only after shaking (15s)</option>
-      <option value="4">Only after shaking (30s)</option>
-      <option value="5">Only after shaking (60s)</option>
-    </select>
-  </p>
-
   <p>Date Format:
     <br>
     <select id="date_format_select" size="15">
@@ -1527,17 +1515,6 @@
       <option value="0">Show nothing</option>
       <option selected value="1">Show Calendar Week</option>
       <option value="2">Show Heart Rate (if sensor is available)</option>
-    </select>
-  </p>
-
-  <p>Health Info of today (instead of Time Zone Info):
-    <br>
-    <select id="health_info_select" size="5">
-      <option value="0">Show Time zone info (no health)</option>
-      <option value="1"> --- This option is not supported any more</option>
-      <option selected value="2">Always show actual health info</option>
-      <option value="3">Always show steps</option>
-      <option value="4">Always show sleep</option>
     </select>
   </p>
 
@@ -1860,11 +1837,9 @@
     var invertSelect = document.getElementById("invert_select");
     var coloredTempSelect = document.getElementById("color_temp_select");
     var lightSelect = document.getElementById("light_select");
-    var dsSelect = document.getElementById("display_seconds_select");
     var dfSelect = document.getElementById("date_format_select");
     var timeZoneSelect = document.getElementById("time_zone_info_select");
     var rightSideSelect = document.getElementById("right_side_select");
-    var healthSelect = document.getElementById("health_info_select");
     var moonSelect = document.getElementById("show_moon_select");
 
     var vdSelect = document.getElementById("vibe_dis_select");
@@ -2022,12 +1997,10 @@
         "invert": invertSelect.selectedIndex,
         "colored_temp": coloredTempSelect.selectedIndex,
         "light": light_select.selectedIndex,
-        "display_sec": dsSelect.selectedIndex,
         "date_format": dfSelect.options[dfSelect.selectedIndex].value, //not working with %
         "date_format_index": dfSelect.selectedIndex, //only used for internal storage in browser
         "time_zone_info": timeZoneSelect.selectedIndex,
         "right_side": rightSideSelect.selectedIndex,
-        "health_info": healthSelect.selectedIndex,
         "vibe_disconnect": vdSelect.selectedIndex,
         "vibe_hour": vhSelect.selectedIndex,
 
@@ -2216,10 +2189,6 @@
             lightSelect.selectedIndex = init_options.light;
             console.log('lightSelect set to ' + init_options.light);
           }
-          if (init_options.display_sec !== "undefined") {
-            dsSelect.selectedIndex = init_options.display_sec;
-            console.log('dsSelect set to ' + init_options.display_sec);
-          }
           if (init_options.date_format_index !== "undefined") {
             dfSelect.selectedIndex = init_options.date_format_index;
             console.log('dfSelect set to ' + init_options.date_format_index);
@@ -2231,10 +2200,6 @@
           if (init_options.right_side !== "undefined") {
             rightSideSelect.selectedIndex = init_options.right_side;
             console.log('rightSideSelect set to ' + init_options.right_side);
-          }
-          if (init_options.health_info !== "undefined") {
-            healthSelect.selectedIndex = init_options.health_info;
-            console.log('healthSelect set to ' + init_options.health_info);
           }
 
           if (init_options.vibe_disconnect !== "undefined") {

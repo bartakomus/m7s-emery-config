@@ -112,10 +112,11 @@
 
   <p> Moon Phase: <font color=”#FF0000”>[7]</font>:
     <br>
-    <select id="show_moon_select" size="3">
+    <select id="show_moon_select" size="4">
       <option selected value="0">Show 3-day moon phase (today + previous 2 days)</option>
       <option value="1">Show today's moon phase icon + name</option>
       <option value="2">Off - no moon phases</option>
+      <option value="3">Cycle: 3-day view and today + name (alternates every minute)</option>
     </select>
   </p>
 
@@ -2283,7 +2284,7 @@
             console.log('owmlangEdit set to ' + init_options.lang_id);
           }
           var moonIdx = parseInt(init_options.moon_phase, 10);
-          if (!isNaN(moonIdx) && moonIdx >= 0 && moonIdx <= 2) {
+          if (!isNaN(moonIdx) && moonIdx >= 0 && moonIdx <= 3) {
             moonSelect.selectedIndex = moonIdx;
             console.log('moonSelect set to ' + moonIdx);
           }

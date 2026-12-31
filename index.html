@@ -2363,7 +2363,7 @@
         var v = (opts[key] === undefined || opts[key] === null) ? def : opts[key];
         el.selectedIndex = v ? 1 : 0;
       }
-      initSelect('emery_dot_matrix_select', 'emery_dot_matrix', 1);
+      initSelect('emery_dot_matrix_select', 'emery_dot_matrix', 0); // factory default: original seven-segment (user request)
       initSelect('emery_force_12h_select', 'emery_force_12h', 1);
       initSelect('emery_power_save_select', 'emery_power_save', 1);
       var sbSelect = document.getElementById('emery_step_block_select');
